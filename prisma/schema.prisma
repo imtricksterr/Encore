@@ -1,0 +1,230 @@
+// Encore database schema
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// Auth.js (NextAuth) models
+// ─────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  username      String?   @unique
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  bio           String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+
+  reviews     Review[]
+  logs        ListenLog[]
+  lists       List[]
+  reviewLikes ReviewLike[]
+  followers   Follow[]    @relation("following")
+  following   Follow[]    @relation("follower")
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ─────────────────────────────────────────────
+// Music catalog (cached from MusicBrainz / Cover Art Archive)
+// ─────────────────────────────────────────────
+
+enum AlbumType {
+  ALBUM
+  EP
+  SINGLE
+  COMPILATION
+  LIVE
+  OTHER
+}
+
+model Artist {
+  id            String   @id @default(cuid())
+  musicbrainzId String?  @unique
+  name          String
+  sortName      String?
+  imageUrl      String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  albums AlbumArtist[]
+}
+
+model Album {
+  id            String    @id @default(cuid())
+  musicbrainzId String?   @unique // release-group MBID
+  title         String
+  type          AlbumType @default(ALBUM)
+  releaseDate   DateTime?
+  coverUrl      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  artists AlbumArtist[]
+  tracks  Track[]
+  reviews Review[]
+  logs    ListenLog[]
+  inLists ListItem[]
+
+  @@index([title])
+}
+
+model AlbumArtist {
+  albumId  String
+  artistId String
+  position Int    @default(0)
+
+  album  Album  @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@id([albumId, artistId])
+}
+
+model Track {
+  id            String  @id @default(cuid())
+  musicbrainzId String? @unique
+  albumId       String
+  title         String
+  number        Int?
+  durationMs    Int?
+
+  album Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([albumId])
+}
+
+// ─────────────────────────────────────────────
+// Social / diary features
+// ─────────────────────────────────────────────
+
+// A written review + rating. One per user per album.
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  albumId   String
+  rating    Int? // half-stars: 1–10 (= 0.5–5 stars)
+  body      String?
+  liked     Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  album Album        @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  likes ReviewLike[]
+
+  @@unique([userId, albumId])
+  @@index([albumId, createdAt])
+}
+
+// Diary entry: "I listened to this on <date>". Many per user per album.
+model ListenLog {
+  id         String   @id @default(cuid())
+  userId     String
+  albumId    String
+  listenedOn DateTime @default(now())
+  relisten   Boolean  @default(false)
+  rating     Int? // half-stars at time of listen
+  createdAt  DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  album Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([userId, listenedOn])
+}
+
+model List {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  description String?
+  ranked      Boolean  @default(false)
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items ListItem[]
+}
+
+model ListItem {
+  listId   String
+  albumId  String
+  position Int
+  note     String?
+
+  list  List  @relation(fields: [listId], references: [id], onDelete: Cascade)
+  album Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@id([listId, albumId])
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+}
+
+model ReviewLike {
+  userId    String
+  reviewId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@id([userId, reviewId])
+}
