@@ -1,6 +1,3 @@
-// Encore database schema
-// Docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -9,10 +6,6 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-
-// ─────────────────────────────────────────────
-// Auth.js (NextAuth) models
-// ─────────────────────────────────────────────
 
 model User {
   id            String    @id @default(cuid())
@@ -32,8 +25,8 @@ model User {
   logs        ListenLog[]
   lists       List[]
   reviewLikes ReviewLike[]
-  followers   Follow[]    @relation("following")
-  following   Follow[]    @relation("follower")
+  followers   Follow[]     @relation("following")
+  following   Follow[]     @relation("follower")
 }
 
 model Account {
@@ -74,10 +67,6 @@ model VerificationToken {
   @@id([identifier, token])
 }
 
-// ─────────────────────────────────────────────
-// Music catalog (cached from MusicBrainz / Cover Art Archive)
-// ─────────────────────────────────────────────
-
 enum AlbumType {
   ALBUM
   EP
@@ -87,27 +76,39 @@ enum AlbumType {
   OTHER
 }
 
+enum DatePrecision {
+  YEAR
+  MONTH
+  DAY
+}
+
 model Artist {
-  id            String   @id @default(cuid())
-  musicbrainzId String?  @unique
+  id            String    @id @default(cuid())
+  musicbrainzId String?   @unique
   name          String
   sortName      String?
   imageUrl      String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  bio           String?
+  bioUrl        String?
+  origin        String?
+  genres        String[]  @default([])
+  syncedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   albums AlbumArtist[]
 }
 
 model Album {
-  id            String    @id @default(cuid())
-  musicbrainzId String?   @unique // release-group MBID
+  id            String        @id @default(cuid())
+  musicbrainzId String?       @unique
   title         String
-  type          AlbumType @default(ALBUM)
+  type          AlbumType     @default(ALBUM)
   releaseDate   DateTime?
+  datePrecision DatePrecision @default(DAY)
   coverUrl      String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
   artists AlbumArtist[]
   tracks  Track[]
@@ -142,16 +143,11 @@ model Track {
   @@index([albumId])
 }
 
-// ─────────────────────────────────────────────
-// Social / diary features
-// ─────────────────────────────────────────────
-
-// A written review + rating. One per user per album.
 model Review {
   id        String   @id @default(cuid())
   userId    String
   albumId   String
-  rating    Int? // half-stars: 1–10 (= 0.5–5 stars)
+  rating    Int?
   body      String?
   liked     Boolean  @default(false)
   createdAt DateTime @default(now())
@@ -165,14 +161,13 @@ model Review {
   @@index([albumId, createdAt])
 }
 
-// Diary entry: "I listened to this on <date>". Many per user per album.
 model ListenLog {
   id         String   @id @default(cuid())
   userId     String
   albumId    String
   listenedOn DateTime @default(now())
   relisten   Boolean  @default(false)
-  rating     Int? // half-stars at time of listen
+  rating     Int?
   createdAt  DateTime @default(now())
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
