@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { signInWithGitHub } from "@/app/actions/auth";
+
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
@@ -6,12 +9,17 @@ export default function Home() {
         Track the albums you listen to. Rate, review, and share your taste in music.
       </p>
       <div className="flex gap-3">
-        <a
-          href="/api/auth/signin"
-          className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition hover:opacity-80"
+        <form action={signInWithGitHub.bind(null, "/artists")}>
+          <button className="cursor-pointer rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition hover:opacity-80">
+            Get started
+          </button>
+        </form>
+        <Link
+          href="/artists"
+          className="rounded-full border border-current px-5 py-2.5 text-sm font-medium transition hover:opacity-80"
         >
-          Get started
-        </a>
+          Browse artists
+        </Link>
       </div>
     </main>
   );
