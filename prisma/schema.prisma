@@ -21,12 +21,14 @@ model User {
   accounts Account[]
   sessions Session[]
 
-  reviews     Review[]
-  logs        ListenLog[]
-  lists       List[]
-  reviewLikes ReviewLike[]
-  followers   Follow[]     @relation("following")
-  following   Follow[]     @relation("follower")
+  reviews         Review[]
+  logs            ListenLog[]
+  lists           List[]
+  reviewLikes     ReviewLike[]
+  favoriteAlbums  FavoriteAlbum[]
+  favoriteArtists FavoriteArtist[]
+  followers       Follow[]         @relation("following")
+  following       Follow[]         @relation("follower")
 }
 
 model Account {
@@ -96,7 +98,8 @@ model Artist {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  albums AlbumArtist[]
+  albums    AlbumArtist[]
+  favorites FavoriteArtist[]
 }
 
 model Album {
@@ -110,11 +113,12 @@ model Album {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  artists AlbumArtist[]
-  tracks  Track[]
-  reviews Review[]
-  logs    ListenLog[]
-  inLists ListItem[]
+  artists   AlbumArtist[]
+  tracks    Track[]
+  reviews   Review[]
+  logs      ListenLog[]
+  inLists   ListItem[]
+  favorites FavoriteAlbum[]
 
   @@index([title])
 }
@@ -200,6 +204,30 @@ model ListItem {
   album Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
 
   @@id([listId, albumId])
+}
+
+model FavoriteAlbum {
+  userId    String
+  albumId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  album Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@id([userId, albumId])
+  @@index([userId, createdAt])
+}
+
+model FavoriteArtist {
+  userId    String
+  artistId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@id([userId, artistId])
+  @@index([userId, createdAt])
 }
 
 model Follow {

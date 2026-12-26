@@ -1,16 +1,18 @@
+import Link from "next/link";
 import { Artwork } from "@/components/artwork";
 import { StarRating } from "@/components/star-rating";
 import { getAlbumReviews } from "@/lib/albums";
 import { formatDate } from "@/lib/format";
+import { displayName } from "@/lib/users";
 
 export async function ReviewList({ albumId }: { albumId: string }) {
   const reviews = await getAlbumReviews(albumId);
-  if (reviews.length === 0) return <p className="text-neutral-500">No written reviews yet.</p>;
+  if (reviews.length === 0) return <p className="text-muted">No written reviews yet.</p>;
 
   return (
-    <ul className="flex flex-col divide-y divide-neutral-500/20">
+    <ul className="flex flex-col divide-y divide-line">
       {reviews.map((review) => {
-        const name = review.user.name ?? review.user.username ?? "Encore listener";
+        const name = displayName(review.user);
         return (
           <li key={review.id} className="flex gap-4 py-5">
             <div className="w-10 shrink-0">
@@ -18,9 +20,11 @@ export async function ReviewList({ albumId }: { albumId: string }) {
             </div>
             <div className="flex min-w-0 flex-col gap-2">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                <span className="font-medium">{name}</span>
+                <Link href={`/users/${review.user.id}`} className="font-medium hover:underline">
+                  {name}
+                </Link>
                 {review.rating && <StarRating rating={review.rating} />}
-                <span className="text-neutral-500">
+                <span className="text-muted">
                   {formatDate(review.createdAt, "DAY")}
                 </span>
               </div>

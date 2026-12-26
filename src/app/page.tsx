@@ -1,26 +1,18 @@
-import Link from "next/link";
-import { signInWithGitHub } from "@/app/actions/auth";
+import { Suspense } from "react";
+import { FriendFeed } from "@/components/friend-feed";
+import { NewReleases } from "@/components/new-releases";
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
-      <h1 className="text-5xl font-bold tracking-tight sm:text-7xl">encore</h1>
-      <p className="max-w-md text-lg text-neutral-500">
-        Track the albums you listen to. Rate, review, and share your taste in music.
-      </p>
-      <div className="flex gap-3">
-        <form action={signInWithGitHub.bind(null, "/artists")}>
-          <button className="cursor-pointer rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition hover:opacity-80">
-            Get started
-          </button>
-        </form>
-        <Link
-          href="/artists"
-          className="rounded-full border border-current px-5 py-2.5 text-sm font-medium transition hover:opacity-80"
-        >
-          Browse artists
-        </Link>
-      </div>
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-6 py-12">
+      <h1 className="sr-only">Encore</h1>
+      <NewReleases />
+      <section className="flex flex-col gap-2">
+        <h2 className="text-2xl font-semibold">Friend activity</h2>
+        <Suspense fallback={<p className="text-muted">Loading activity...</p>}>
+          <FriendFeed />
+        </Suspense>
+      </section>
     </main>
   );
 }

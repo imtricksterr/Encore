@@ -5,6 +5,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { albumTag } from "@/lib/albums";
 import { prisma } from "@/lib/prisma";
+import { userTag } from "@/lib/users";
 import { MAX_RATING, MAX_REVIEW_LENGTH, type ReviewFormState } from "@/lib/review-rules";
 
 const albumIdSchema = z.string().min(1).max(64);
@@ -53,6 +54,7 @@ export async function saveReview(
   });
 
   updateTag(albumTag(album.id));
+  updateTag(userTag(userId));
   return { success: true };
 }
 
@@ -63,4 +65,5 @@ export async function deleteReview(albumId: string) {
 
   await prisma.review.deleteMany({ where: { userId, albumId: parsedId.data } });
   updateTag(albumTag(parsedId.data));
+  updateTag(userTag(userId));
 }

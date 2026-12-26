@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { signInWithGitHub } from "@/app/actions/auth";
 import { Artwork } from "@/components/artwork";
+import { FavoriteButton } from "@/components/favorite-button";
 import { RatingSummary } from "@/components/rating-summary";
 import { ReviewDialog } from "@/components/review-dialog";
 import { ReviewList } from "@/components/review-list";
 import { TrackList } from "@/components/track-list";
 import { getAlbum, getUserReview } from "@/lib/albums";
+import { isFavoriteAlbum } from "@/lib/favorites";
 import { formatDate } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
 
@@ -26,14 +28,23 @@ async function YourReview({ albumId, albumTitle }: { albumId: string; albumTitle
     return (
       <form action={signInWithGitHub.bind(null, `/albums/${albumId}`)}>
         <button className="cursor-pointer text-sm underline">
-          Sign in to rate or review
+          Sign in to rate, review, or favorite
         </button>
       </form>
     );
   }
 
-  const review = await getUserReview(userId, albumId);
-  return <ReviewDialog albumId={albumId} albumTitle={albumTitle} review={review} />;
+  const [review, isFavorite] = await Promise.all([
+    getUserReview(userId, albumId),
+    isFavoriteAlbum(userId, albumId),
+  ]);
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <ReviewDialog albumId={albumId} albumTitle={albumTitle} review={review} />
+      <FavoriteButton kind="album" id={albumId} isFavorite={isFavorite} />
+    </div>
+  );
 }
 
 async function AlbumDetails({ params }: Pick<AlbumPageProps, "params">) {
@@ -59,7 +70,7 @@ async function AlbumDetails({ params }: Pick<AlbumPageProps, "params">) {
               </li>
             ))}
           </ul>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-muted">
             {formatDate(album.releaseDate, album.datePrecision)}
           </p>
           {album.isReleased && (
@@ -81,7 +92,7 @@ async function AlbumDetails({ params }: Pick<AlbumPageProps, "params">) {
           <ReviewList albumId={album.id} />
         </section>
       ) : (
-        <p className="text-neutral-500">Ratings and reviews open when this album is released.</p>
+        <p className="text-muted">Ratings and reviews open when this album is released.</p>
       )}
     </>
   );
@@ -90,7 +101,7 @@ async function AlbumDetails({ params }: Pick<AlbumPageProps, "params">) {
 export default function AlbumPage({ params }: AlbumPageProps) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-6 py-12">
-      <Suspense fallback={<p className="text-neutral-500">Loading album...</p>}>
+      <Suspense fallback={<p className="text-muted">Loading album...</p>}>
         <AlbumDetails params={params} />
       </Suspense>
     </main>

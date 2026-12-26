@@ -4,13 +4,29 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AlbumGrid } from "@/components/album-grid";
 import { Artwork } from "@/components/artwork";
+import { FavoriteButton } from "@/components/favorite-button";
 import { getArtist } from "@/lib/artists";
+import { isFavoriteArtist } from "@/lib/favorites";
+import { getCurrentUser } from "@/lib/session";
 
 type ArtistPageProps = PageProps<"/artists/[id]">;
 
 export async function generateMetadata({ params }: ArtistPageProps): Promise<Metadata> {
   const artist = await getArtist((await params).id);
   return { title: `${artist?.name ?? "Artist not found"} | Encore` };
+}
+
+async function ArtistFavorite({ artistId }: { artistId: string }) {
+  const userId = (await getCurrentUser())?.id;
+  if (!userId) return null;
+
+  return (
+    <FavoriteButton
+      kind="artist"
+      id={artistId}
+      isFavorite={await isFavoriteArtist(userId, artistId)}
+    />
+  );
 }
 
 async function ArtistProfile({ params }: Pick<ArtistPageProps, "params">) {
@@ -27,14 +43,17 @@ async function ArtistProfile({ params }: Pick<ArtistPageProps, "params">) {
         </div>
         <div className="flex flex-col gap-3">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{artist.name}</h1>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-muted">
             {[artist.origin, ...artist.genres].filter(Boolean).join(" · ")}
           </p>
+          <Suspense fallback={null}>
+            <ArtistFavorite artistId={artist.id} />
+          </Suspense>
           <p className="max-w-prose leading-relaxed">
             {artist.bio ?? "No description is available for this artist yet."}
           </p>
           {artist.bioUrl && (
-            <p className="text-sm text-neutral-500">
+            <p className="text-sm text-muted">
               From{" "}
               <a href={artist.bioUrl} className="underline">
                 Wikipedia
@@ -62,10 +81,10 @@ async function ArtistProfile({ params }: Pick<ArtistPageProps, "params">) {
 export default function ArtistPage({ params }: ArtistPageProps) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-6 py-12">
-      <Link href="/artists" className="text-sm text-neutral-500 hover:underline">
+      <Link href="/artists" className="text-sm text-muted hover:underline">
         All artists
       </Link>
-      <Suspense fallback={<p className="text-neutral-500">Loading artist...</p>}>
+      <Suspense fallback={<p className="text-muted">Loading artist...</p>}>
         <ArtistProfile params={params} />
       </Suspense>
     </main>

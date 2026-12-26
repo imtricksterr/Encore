@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { MAX_RATING } from "@/lib/review-rules";
 
 const REVIEW_LIMIT = 50;
+const NEW_RELEASE_LIMIT = 5;
 
 export function albumTag(id: string) {
   return `album:${id}`;
@@ -33,6 +34,33 @@ export async function getAlbum(id: string) {
     artists: album.artists.map((entry) => entry.artist),
     isReleased: !album.releaseDate || album.releaseDate <= new Date(),
   };
+}
+
+export async function getNewReleases() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("artists");
+
+  return prisma.album.findMany({
+    where: {
+      releaseDate: { lte: new Date() },
+      datePrecision: "DAY",
+      type: { in: ["ALBUM", "EP", "SINGLE"] },
+    },
+    orderBy: { releaseDate: "desc" },
+    take: NEW_RELEASE_LIMIT,
+    select: {
+      id: true,
+      title: true,
+      coverUrl: true,
+      releaseDate: true,
+      datePrecision: true,
+      artists: {
+        orderBy: { position: "asc" },
+        select: { artist: { select: { name: true } } },
+      },
+    },
+  });
 }
 
 export async function getAlbumRatings(albumId: string) {
@@ -70,7 +98,7 @@ export async function getAlbumReviews(albumId: string) {
       rating: true,
       body: true,
       createdAt: true,
-      user: { select: { name: true, username: true, image: true } },
+      user: { select: { id: true, name: true, username: true, image: true } },
     },
   });
 }
