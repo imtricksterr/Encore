@@ -19,14 +19,14 @@ export function ReviewDialog({ albumId, albumTitle, review }: ReviewDialogProps)
       <div className="flex flex-wrap items-center gap-4">
         {review?.rating && (
           <p className="flex items-center gap-2 text-sm">
-            <span className="text-neutral-500">Your rating</span>
+            <span className="text-muted">Your rating</span>
             <StarRating rating={review.rating} className="text-lg" />
           </p>
         )}
         <button
           type="button"
           onClick={() => dialogRef.current?.showModal()}
-          className="cursor-pointer rounded-full border border-neutral-500/40 px-5 py-2 text-sm font-medium transition hover:border-current"
+          className="cursor-pointer rounded-full border border-line px-5 py-2 text-sm font-medium transition hover:border-accent"
         >
           {review ? "Edit review" : "Rate or review"}
         </button>
@@ -35,7 +35,7 @@ export function ReviewDialog({ albumId, albumTitle, review }: ReviewDialogProps)
         ref={dialogRef}
         aria-label={`Review ${albumTitle}`}
         onClick={(event) => event.target === event.currentTarget && close()}
-        className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-xl border border-neutral-500/30 bg-background text-foreground backdrop:bg-black/70"
+        className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-xl border border-line bg-background text-foreground backdrop:bg-black/70"
       >
         <div className="flex flex-col gap-5 p-6">
           <div className="flex items-start justify-between gap-4">
@@ -43,7 +43,7 @@ export function ReviewDialog({ albumId, albumTitle, review }: ReviewDialogProps)
             <button
               type="button"
               onClick={close}
-              className="cursor-pointer text-sm text-neutral-500 hover:underline"
+              className="cursor-pointer text-sm text-muted hover:underline"
             >
               Close
             </button>

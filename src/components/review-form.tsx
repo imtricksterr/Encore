@@ -62,7 +62,7 @@ export function ReviewForm({ albumId, review, onDone }: ReviewFormProps) {
             ))}
           </div>
         </div>
-        <span aria-hidden className="text-sm text-neutral-500">
+        <span aria-hidden className="text-sm text-muted">
           {hovered || rating ? formatStars(hovered || rating) : "Choose a rating"}
         </span>
       </fieldset>
@@ -73,13 +73,13 @@ export function ReviewForm({ albumId, review, onDone }: ReviewFormProps) {
         defaultValue={review?.body ?? ""}
         maxLength={MAX_REVIEW_LENGTH}
         rows={4}
-        className="w-full rounded-md border border-neutral-500/40 bg-transparent p-3"
+        className="w-full rounded-md border border-line bg-transparent p-3"
       />
       <div className="flex items-center gap-4">
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background transition hover:opacity-80 disabled:opacity-50"
+          className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-on-accent transition hover:opacity-80 disabled:opacity-50"
         >
           {isSaving ? "Saving..." : review ? "Update review" : "Save review"}
         </button>
@@ -88,7 +88,7 @@ export function ReviewForm({ albumId, review, onDone }: ReviewFormProps) {
             type="button"
             disabled={isPending}
             onClick={() => startTransition(() => remove())}
-            className="text-sm text-neutral-500 hover:underline disabled:opacity-50"
+            className="text-sm text-muted hover:underline disabled:opacity-50"
           >
             {isDeleting ? "Deleting..." : "Delete"}
           </button>

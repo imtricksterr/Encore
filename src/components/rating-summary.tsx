@@ -4,7 +4,7 @@ import { getAlbumRatings } from "@/lib/albums";
 
 export async function RatingSummary({ albumId }: { albumId: string }) {
   const { average, counts, total } = await getAlbumRatings(albumId);
-  if (average === null) return <p className="text-neutral-500">No ratings yet.</p>;
+  if (average === null) return <p className="text-muted">No ratings yet.</p>;
 
   const highest = Math.max(...counts);
 
@@ -13,7 +13,7 @@ export async function RatingSummary({ albumId }: { albumId: string }) {
       <div className="flex flex-col gap-1">
         <p className="text-4xl font-bold">{(average / 2).toFixed(1)}</p>
         <StarRating rating={Math.round(average)} className="text-xl" />
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-muted">
           {total} {total === 1 ? "rating" : "ratings"}
         </p>
       </div>
@@ -25,7 +25,7 @@ export async function RatingSummary({ albumId }: { albumId: string }) {
               <span className="sr-only">{label}</span>
               <span
                 aria-hidden
-                className="min-h-px w-full rounded-t-sm bg-amber-500"
+                className="min-h-px w-full rounded-t-sm bg-star"
                 style={{ height: `${(count / highest) * 100}%` }}
               />
             </li>

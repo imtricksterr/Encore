@@ -6,9 +6,9 @@ type StarsProps = { rating: number; className?: string };
 export function Stars({ rating, className = "" }: StarsProps) {
   return (
     <span aria-hidden className={`relative inline-block leading-none whitespace-nowrap ${className}`}>
-      <span className="text-neutral-500/40">★★★★★</span>
+      <span className="text-line">★★★★★</span>
       <span
-        className="absolute inset-y-0 left-0 overflow-hidden text-amber-500"
+        className="absolute inset-y-0 left-0 overflow-hidden text-star"
         style={{ width: `${(rating / MAX_RATING) * 100}%` }}
       >
         ★★★★★

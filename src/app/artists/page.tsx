@@ -11,7 +11,7 @@ export default async function ArtistsPage() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-12">
       <h1 className="text-4xl font-bold tracking-tight">Artists</h1>
-      {artists.length === 0 && <p className="text-neutral-500">No artists have been added yet.</p>}
+      {artists.length === 0 && <p className="text-muted">No artists have been added yet.</p>}
       <ul className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
         {artists.map((artist) => (
           <li key={artist.id}>
@@ -24,7 +24,7 @@ export default async function ArtistsPage() {
               />
               <div className="text-center">
                 <p className="font-medium group-hover:underline">{artist.name}</p>
-                <p className="text-sm text-neutral-500">{artist.genres[0]}</p>
+                <p className="text-sm text-muted">{artist.genres[0]}</p>
               </div>
             </Link>
           </li>

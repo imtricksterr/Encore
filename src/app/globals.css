@@ -1,21 +1,39 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbf5ec;
+  --foreground: #2e221a;
+  --muted: #75624f;
+  --surface: #f1e6d6;
+  --line: #dfcfba;
+  --accent: #a8481c;
+  --on-accent: #fff8ef;
+  --star: #c9761a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-star: var(--star);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #1b1410;
+    --foreground: #f6eadb;
+    --muted: #b5a08b;
+    --surface: #2a201a;
+    --line: #433328;
+    --accent: #f08c56;
+    --on-accent: #24140b;
+    --star: #f5ae49;
   }
 }
 
@@ -23,4 +41,13 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), sans-serif;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display), serif;
+}
+
+:focus-visible {
+  outline-color: var(--accent);
 }
