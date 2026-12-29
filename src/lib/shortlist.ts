@@ -9,6 +9,7 @@ import {
 import { toSearchText } from "@/lib/search-text";
 
 const SHORTLIST_LIMIT = 140;
+const MENTIONED_LIMIT = 90;
 const ALBUMS_PER_ARTIST = 3;
 const ALBUMS_PER_NAMED_ARTIST = 8;
 const TYPE_ORDER = ["ALBUM", "EP", "SINGLE"];
@@ -57,16 +58,11 @@ export function buildShortlist<T extends Candidate>(
         0,
       );
       const affinity = getAffinity(affinities.artists, group.artist.id) + genreAffinity;
-      return { ...group, isNamed, priority: isNamed ? 2 : matchesGenre ? 1 : 0, affinity };
-    })
-    .toSorted((a, b) => b.priority - a.priority || b.affinity - a.affinity);
-
-  return ranked
-    .flatMap(({ albums, isNamed }) =>
-      albums
+      const albums = group.albums
         .toSorted(
           (a, b) =>
             TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) ||
+            b.ratingCount - a.ratingCount ||
             (b.releaseDate?.getTime() ?? 0) - (a.releaseDate?.getTime() ?? 0),
         )
         .filter((album) => {
@@ -75,7 +71,28 @@ export function buildShortlist<T extends Candidate>(
           for (const key of keys) usedTitles.add(key);
           return true;
         })
-        .slice(0, isNamed ? ALBUMS_PER_NAMED_ARTIST : ALBUMS_PER_ARTIST),
-    )
-    .slice(0, SHORTLIST_LIMIT);
+        .slice(0, isNamed ? ALBUMS_PER_NAMED_ARTIST : ALBUMS_PER_ARTIST);
+      return { albums, priority: isNamed ? 2 : matchesGenre ? 1 : 0, affinity, count: 0 };
+    })
+    .toSorted((a, b) => b.priority - a.priority || b.affinity - a.affinity);
+
+  let remaining = SHORTLIST_LIMIT;
+  const mentioned = ranked.filter((group) => group.priority > 0);
+  let mentionedRemaining = MENTIONED_LIMIT;
+  for (const group of mentioned) {
+    group.count = Math.min(group.albums.length, mentionedRemaining);
+    mentionedRemaining -= group.count;
+    remaining -= group.count;
+  }
+
+  for (let round = 1; round <= ALBUMS_PER_ARTIST; round++) {
+    for (const group of ranked) {
+      if (remaining === 0) break;
+      if (group.count >= round || group.albums.length < round) continue;
+      group.count++;
+      remaining--;
+    }
+  }
+
+  return ranked.flatMap((group) => group.albums.slice(0, group.count));
 }

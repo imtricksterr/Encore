@@ -5,14 +5,21 @@ import { Suspense } from "react";
 import { Artwork } from "@/components/artwork";
 import { searchArtists } from "@/lib/artists";
 
+const BATCH_SIZE = 24;
+
 type ArtistsPageProps = PageProps<"/artists">;
 
 export const metadata: Metadata = { title: "Artists | Encore" };
 
 async function ArtistResults({ searchParams }: Pick<ArtistsPageProps, "searchParams">) {
-  const { q } = await searchParams;
+  const { q, show } = await searchParams;
   const query = typeof q === "string" ? q.trim().slice(0, 100) : "";
   const artists = await searchArtists(query);
+  const visibleCount = Math.max(Math.trunc(Number(show)) || BATCH_SIZE, BATCH_SIZE);
+  const moreParams = new URLSearchParams({
+    ...(query && { q: query }),
+    show: String(visibleCount + BATCH_SIZE),
+  });
 
   return (
     <>
@@ -28,7 +35,7 @@ async function ArtistResults({ searchParams }: Pick<ArtistsPageProps, "searchPar
         <p className="text-muted">No artists have been added yet.</p>
       )}
       <ul className="grid grid-cols-2 gap-6 empty:hidden sm:grid-cols-3 md:grid-cols-4">
-        {artists.map((artist, index) => (
+        {artists.slice(0, visibleCount).map((artist, index) => (
           <li key={artist.id}>
             <Link href={`/artists/${artist.id}`} className="group flex flex-col gap-3">
               <Artwork
@@ -46,6 +53,15 @@ async function ArtistResults({ searchParams }: Pick<ArtistsPageProps, "searchPar
           </li>
         ))}
       </ul>
+      {artists.length > visibleCount && (
+        <Link
+          href={`/artists?${moreParams}`}
+          scroll={false}
+          className="self-center rounded-full border border-line bg-surface px-5 py-2 text-sm font-medium transition hover:border-accent"
+        >
+          Show more
+        </Link>
+      )}
     </>
   );
 }
