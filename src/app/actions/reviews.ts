@@ -55,6 +55,7 @@ export async function saveReview(
 
   updateTag(albumTag(album.id));
   updateTag(userTag(userId));
+  updateTag("trending");
   return { success: true };
 }
 
@@ -66,4 +67,5 @@ export async function deleteReview(albumId: string) {
   await prisma.review.deleteMany({ where: { userId, albumId: parsedId.data } });
   updateTag(albumTag(parsedId.data));
   updateTag(userTag(userId));
+  updateTag("trending");
 }

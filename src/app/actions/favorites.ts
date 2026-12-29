@@ -36,4 +36,5 @@ export async function setFavorite(kind: "album" | "artist", id: string, shouldFa
   }
 
   updateTag(userTag(userId));
+  updateTag("trending");
 }
