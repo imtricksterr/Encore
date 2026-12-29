@@ -1,18 +1,24 @@
 import "dotenv/config";
 import { importArtist } from "@/lib/import-artist";
 import { prisma } from "@/lib/prisma";
+import { ARTISTS } from "./artist-list";
 
-const SAMPLE_ARTISTS = [
-  "c9e3089c-a7bc-4df5-80f9-9161eaa74a02",
-  "6897b46a-9236-4480-9ed7-300f6b85d62f",
-  "8bd5a8fb-4c25-401d-a597-2c24affdd5c5",
-  "6c2a79b8-2b5c-4c2d-b495-6a446811bf9d",
-  "9f74361f-d70b-42be-aa61-7fdeb8eeddba",
-];
+async function getMbids(args: string[]) {
+  const requested = args.filter((arg) => arg !== "--new");
+  const mbids = requested.length > 0 ? requested : Object.values(ARTISTS);
+  if (!args.includes("--new")) return mbids;
+
+  const imported = await prisma.artist.findMany({
+    where: { musicbrainzId: { in: mbids }, syncedAt: { not: null } },
+    select: { musicbrainzId: true },
+  });
+  const importedIds = new Set(imported.map((artist) => artist.musicbrainzId));
+  return mbids.filter((mbid) => !importedIds.has(mbid));
+}
 
 async function main() {
-  const requested = process.argv.slice(2);
-  const mbids = requested.length > 0 ? requested : SAMPLE_ARTISTS;
+  const mbids = await getMbids(process.argv.slice(2));
+  if (mbids.length === 0) console.log("Every artist is already imported.");
 
   for (const [index, mbid] of mbids.entries()) {
     console.log(`[${index + 1}/${mbids.length}] Importing ${mbid}, this can take up to a minute...`);

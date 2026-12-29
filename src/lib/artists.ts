@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { toSearchText } from "@/lib/search-text";
 
 export async function getArtists() {
   "use cache";
@@ -11,6 +12,20 @@ export async function getArtists() {
     orderBy: { name: "asc" },
     select: { id: true, name: true, imageUrl: true, genres: true },
   });
+}
+
+export async function searchArtists(query: string) {
+  const artists = await getArtists();
+  const text = toSearchText(query);
+  if (!text) return query ? [] : artists;
+
+  const byName = artists.filter((artist) => toSearchText(artist.name).includes(text));
+  const byGenre = artists.filter(
+    (artist) =>
+      !byName.includes(artist) &&
+      artist.genres.some((genre) => toSearchText(genre).includes(text)),
+  );
+  return [...byName, ...byGenre];
 }
 
 export async function getArtist(id: string) {
