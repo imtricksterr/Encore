@@ -39,7 +39,7 @@ async function ArtistProfile({ params }: Pick<ArtistPageProps, "params">) {
     <>
       <header className="flex flex-col gap-8 sm:flex-row sm:items-center">
         <div className="w-48 shrink-0 sm:w-60">
-          <Artwork src={artist.imageUrl} name={artist.name} sizes="240px" />
+          <Artwork src={artist.imageUrl} name={artist.name} sizes="240px" eager />
         </div>
         <div className="flex flex-col gap-3">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{artist.name}</h1>
@@ -53,7 +53,7 @@ async function ArtistProfile({ params }: Pick<ArtistPageProps, "params">) {
             {artist.bio ?? "No description is available for this artist yet."}
           </p>
           {artist.bioUrl && (
-            <p className="text-sm text-muted">
+            <p className="text-xs text-muted">
               From{" "}
               <a href={artist.bioUrl} className="underline">
                 Wikipedia

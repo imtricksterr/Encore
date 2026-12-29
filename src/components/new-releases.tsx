@@ -15,6 +15,7 @@ export async function NewReleases() {
             <AlbumCard
               album={album}
               sizes="(min-width: 768px) 20vw, (min-width: 640px) 33vw, 50vw"
+              eager
             >
               <p className="text-sm">
                 {album.artists.map(({ artist }) => artist.name).join(", ")}

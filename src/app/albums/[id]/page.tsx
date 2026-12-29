@@ -55,7 +55,7 @@ async function AlbumDetails({ params }: Pick<AlbumPageProps, "params">) {
     <>
       <header className="flex flex-col gap-8 sm:flex-row sm:items-center">
         <div className="w-56 shrink-0 sm:w-72">
-          <Artwork src={album.coverUrl} name={album.title} sizes="288px" />
+          <Artwork src={album.coverUrl} name={album.title} sizes="288px" eager />
         </div>
         <div className="flex flex-col gap-4">
           <h1 className="text-4xl font-bold tracking-tight wrap-anywhere sm:text-5xl">

@@ -1,8 +1,8 @@
 import type { AlbumType, DatePrecision } from "@/generated/prisma/enums";
 import { fetchArtistBio, fetchArtistImage } from "@/lib/artist-profile";
 import {
-  coverArtUrl,
   fetchArtist,
+  fetchCoverUrls,
   fetchDiscography,
   fetchReleases,
   type MbRelease,
@@ -11,6 +11,7 @@ import {
 import { prisma } from "@/lib/prisma";
 
 const GENRE_LIMIT = 5;
+const SAVE_BATCH_SIZE = 5;
 
 function toAlbumType(releaseGroup: MbReleaseGroup): AlbumType {
   const secondary = releaseGroup["secondary-types"];
@@ -75,6 +76,7 @@ export async function importArtist(mbid: string) {
   const source = await fetchArtist(mbid);
   const releaseGroups = await fetchDiscography(source.id);
   const releases = await fetchReleases(source.id);
+  const coverUrls = await fetchCoverUrls(releaseGroups.map((releaseGroup) => releaseGroup.id));
   const links = source.relations.map((relation) => relation.url.resource);
   const [imageUrl, bio] = await Promise.all([
     fetchArtistImage(links),
@@ -99,11 +101,11 @@ export async function importArtist(mbid: string) {
     update: details,
   });
 
-  for (const releaseGroup of releaseGroups) {
+  const saveAlbum = async (releaseGroup: MbReleaseGroup) => {
     const album = {
       title: releaseGroup.title,
       type: toAlbumType(releaseGroup),
-      coverUrl: coverArtUrl(releaseGroup.id),
+      coverUrl: coverUrls.get(releaseGroup.id) ?? null,
       ...toReleaseDate(releaseGroup["first-release-date"]),
     };
     const credit = releaseGroup["artist-credit"].findIndex((entry) => entry.artist.id === source.id);
@@ -121,7 +123,7 @@ export async function importArtist(mbid: string) {
     });
 
     const tracks = pickTracks(releases, releaseGroup.id);
-    if (tracks.length === 0) continue;
+    if (tracks.length === 0) return;
 
     await prisma.$transaction([
       prisma.track.deleteMany({ where: { albumId } }),
@@ -135,6 +137,10 @@ export async function importArtist(mbid: string) {
         })),
       }),
     ]);
+  };
+
+  for (let start = 0; start < releaseGroups.length; start += SAVE_BATCH_SIZE) {
+    await Promise.all(releaseGroups.slice(start, start + SAVE_BATCH_SIZE).map(saveAlbum));
   }
 
   await prisma.artist.update({ where: { id: artist.id }, data: { syncedAt: new Date() } });

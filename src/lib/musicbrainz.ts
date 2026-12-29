@@ -5,6 +5,7 @@ const USER_AGENT = process.env.MUSICBRAINZ_USER_AGENT ?? "Encore/0.1.0";
 const REQUEST_INTERVAL_MS = 1100;
 const MAX_ATTEMPTS = 8;
 const PAGE_SIZE = 100;
+const COVER_BATCH_SIZE = 5;
 
 const releaseGroupSchema = z.object({
   id: z.string(),
@@ -149,4 +150,26 @@ export async function fetchReleases(mbid: string): Promise<MbRelease[]> {
 
 export function coverArtUrl(releaseGroupId: string, size: 250 | 500 | 1200 = 500) {
   return `https://coverartarchive.org/release-group/${releaseGroupId}/front-${size}`;
+}
+
+export async function fetchCoverUrls(releaseGroupIds: string[]) {
+  const coverUrls = new Map<string, string | null>();
+
+  for (let start = 0; start < releaseGroupIds.length; start += COVER_BATCH_SIZE) {
+    const batch = releaseGroupIds.slice(start, start + COVER_BATCH_SIZE);
+    await Promise.all(
+      batch.map(async (id) => {
+        const url = coverArtUrl(id);
+        const res = await fetch(url, {
+          method: "HEAD",
+          redirect: "manual",
+          headers: { "User-Agent": USER_AGENT },
+          signal: AbortSignal.timeout(20_000),
+        }).catch(() => null);
+        coverUrls.set(id, res?.status === 404 ? null : url);
+      }),
+    );
+  }
+
+  return coverUrls;
 }
