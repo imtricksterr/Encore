@@ -25,37 +25,37 @@ async function Profile({ params }: Pick<UserPageProps, "params">) {
 
   return (
     <>
-      <header className="flex flex-col gap-6 sm:flex-row sm:items-center">
-        <div className="w-28 shrink-0">
-          <Artwork src={profile.image} name={name} sizes="112px" rounded="rounded-full" />
+      <header className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-6 sm:flex-row sm:items-center">
+          <div className="w-28 shrink-0">
+            <Artwork src={profile.image} name={name} sizes="112px" rounded="rounded-full" />
+          </div>
+          <div className="flex min-w-0 flex-col items-start gap-3">
+            <h1 className="text-4xl font-bold tracking-tight wrap-anywhere">{name}</h1>
+            {profile.bio && <p className="max-w-prose">{profile.bio}</p>}
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+              <li>
+                {reviews} {reviews === 1 ? "rating" : "ratings"}
+              </li>
+              <li>
+                <Link href={`/users/${profile.id}/followers`} className="hover:underline">
+                  {followers} {followers === 1 ? "follower" : "followers"}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/users/${profile.id}/following`} className="hover:underline">
+                  {following} following
+                </Link>
+              </li>
+            </ul>
+            <Suspense fallback={null}>
+              <FollowButton userId={profile.id} />
+            </Suspense>
+          </div>
         </div>
-        <div className="flex flex-col gap-3">
-          <h1 className="text-4xl font-bold tracking-tight wrap-anywhere">{name}</h1>
-          {profile.bio && <p className="max-w-prose">{profile.bio}</p>}
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-            <li>
-              {reviews} {reviews === 1 ? "rating" : "ratings"}
-            </li>
-            <li>
-              <Link href={`/users/${profile.id}/followers`} className="hover:underline">
-                {followers} {followers === 1 ? "follower" : "followers"}
-              </Link>
-            </li>
-            <li>
-              <Link href={`/users/${profile.id}/following`} className="hover:underline">
-                {following} following
-              </Link>
-            </li>
-          </ul>
-        </div>
-        <div className="sm:ml-auto">
-          <Suspense fallback={null}>
-            <FollowButton userId={profile.id} />
-          </Suspense>
-        </div>
+        <RecentActivity userId={profile.id} />
       </header>
       <UserFavorites userId={profile.id} />
-      <RecentActivity userId={profile.id} />
       <UserRatings userId={profile.id} />
     </>
   );

@@ -21,7 +21,7 @@
   --color-on-accent: var(--on-accent);
   --color-star: var(--star);
   --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-fraunces);
+  --font-display: var(--font-figtree);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -45,7 +45,7 @@ body {
 
 h1,
 h2 {
-  font-family: var(--font-display), serif;
+  font-family: var(--font-display), sans-serif;
 }
 
 :focus-visible {
