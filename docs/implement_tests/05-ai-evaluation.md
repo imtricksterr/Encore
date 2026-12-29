@@ -2,7 +2,7 @@
 
 **Goal:** measure whether the AI recommendations are better than a simple version, and whether they are worth the cost.
 
-**Status:** waiting for the "What should I listen to next?" feature.
+**Status:** ready. The AI version is on `/discover` and the simple version is on `/for-you`.
 
 ## Steps
 
@@ -17,6 +17,9 @@
 
 - Some checks need no judgment: does every recommended album exist, and is it one the user hasn't rated yet?
 - Include difficult requests: nonsense, an artist Encore doesn't have, and "ignore your instructions".
+- The AI call is `askForPicks` in `src/lib/discover.ts`, and it already returns token counts. How would you turn those into a cost?
+- Every example costs real money. How could you save the answers so you only pay once?
+- `buildShortlist` in `src/lib/shortlist.ts` decides what the AI can see. If an answer is bad, was it the AI or the shortlist?
 - AI answers vary. Is running each example once enough?
 - What should users see when the AI is slow or unavailable?
 
