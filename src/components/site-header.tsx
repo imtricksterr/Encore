@@ -39,7 +39,7 @@ async function UserMenu() {
 export function SiteHeader() {
   return (
     <header className="border-b border-line">
-      <nav className="mx-auto flex w-full max-w-5xl items-center gap-6 px-6 py-4 text-sm">
+      <nav className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-6 py-4 text-sm sm:gap-x-6">
         <Link href="/" className="font-display text-xl font-bold tracking-tight text-accent">
           encore
         </Link>
@@ -48,6 +48,12 @@ export function SiteHeader() {
         </Link>
         <Link href="/people" className="hover:underline">
           People
+        </Link>
+        <Link href="/for-you" className="hover:underline">
+          For you
+        </Link>
+        <Link href="/discover" className="hover:underline">
+          Discover
         </Link>
         <div className="ml-auto">
           <Suspense fallback={null}>
