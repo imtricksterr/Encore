@@ -16,6 +16,7 @@
 ## Hints
 
 - Some checks need no judgment: does every recommended album exist, and is it one the user hasn't rated yet?
+- Start with a real mistake: "tiffany day, but not aggressive hyperpop" used to return a Tiffany Day album. What should it return?
 - Include difficult requests: nonsense, an artist Encore doesn't have, and "ignore your instructions".
 - The AI call is `askForPicks` in `src/lib/discover.ts`, and it already returns token counts. How would you turn those into a cost?
 - Every example costs real money. How could you save the answers so you only pay once?

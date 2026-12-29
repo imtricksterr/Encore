@@ -13,6 +13,7 @@
 - [ ] Test the average rating math in `getAlbumRatings` in `src/lib/albums.ts`
 - [ ] Test `recommendAlbums` in `src/lib/recommend.ts`
 - [ ] Test `mentions` and `buildShortlist` in `src/lib/shortlist.ts`
+- [ ] Test `toSearchText` in `src/lib/search-text.ts`
 
 ## Hints
 
@@ -39,6 +40,9 @@
 **`mentions` and `buildShortlist`**
 - "ag cook" should match A. G. Cook. Should "ghosting" match Ghost?
 - If someone asks for metal but only rates hyperpop, which artists should come first?
+
+**`toSearchText`**
+- What should "A. G. Cook", "BEYONCÉ", and "!!!" turn into?
 
 ## Done when
 

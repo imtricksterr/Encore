@@ -25,10 +25,12 @@
 - The database allows users to follow themselves and rate unreleased albums. The script has to prevent both.
 - Leave `image` empty. Pictures from sites missing from `next.config.ts` crash the page.
 - Spread out `createdAt` so the feed doesn't show one date.
+- Trending only counts the last 30 days. How would you make some albums trend and others not?
 - Completely random ratings give the AI feature no tastes to find. How could one user clearly be a 2hollis fan and another a Malcolm Todd fan?
 
 ## Done when
 
+- Trending on the homepage shows more than my own activity
 - The homepage feed fills up after following a few fake users
 - Running the seed script twice doesn't fail
 - The remove script deletes every fake user and leaves my account alone

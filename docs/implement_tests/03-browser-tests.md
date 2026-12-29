@@ -10,6 +10,8 @@
 - [ ] Run it in all three browsers
 - [ ] Add a phone-sized screen and check that nothing scrolls sideways
 - [ ] Test signed-in features: rating, favoriting, and following
+- [ ] Test artist search: a match, no match, and a genre
+- [ ] Test Discover with a fake AI server: a good answer, an error, and the daily limit
 - [ ] Add an accessibility check with [axe](https://playwright.dev/docs/accessibility-testing)
 - [ ] Run the tests automatically with GitHub Actions
 
@@ -18,6 +20,8 @@
 - Logging in through GitHub during a test is slow and fragile. Logins are rows in the `Session` table plus a cookie. How could a test use that?
 - Tests that write data need their own database or Neon branch.
 - Give at least one test user a profile picture. Missing that once let a bug crash every reviewed album.
+- Discover should never call the real AI in tests, because each request costs money. The Anthropic SDK reads `ANTHROPIC_BASE_URL`. How could that help?
+- Two tabs could submit at the same moment. Can that get past the daily limit?
 - What happens if someone clicks a button before the page finishes loading?
 
 ## Done when
