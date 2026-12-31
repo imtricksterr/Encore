@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { signInWithGitHub } from "@/app/actions/auth";
 import { DiscoverForm } from "@/components/discover-form";
 import { getRemainingRequests } from "@/lib/discover-usage";
 import { getCurrentUser } from "@/lib/session";
+import { getSignInHref } from "@/lib/sign-in";
 
 export const metadata: Metadata = { title: "Discover | Encore" };
 
@@ -12,10 +13,13 @@ async function Discover() {
 
   if (!viewerId) {
     return (
-      <form action={signInWithGitHub.bind(null, "/discover")} className="text-muted">
-        <button className="cursor-pointer text-foreground underline">Sign in</button> to ask for
+      <p className="text-muted">
+        <Link href={getSignInHref("/discover")} className="text-foreground underline">
+          Sign in
+        </Link>{" "}
+        to ask for
         music recommendations.
-      </form>
+      </p>
     );
   }
 

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { signInWithGitHub } from "@/app/actions/auth";
 import { Artwork } from "@/components/artwork";
 import { StarRating } from "@/components/star-rating";
 import { getFriendActivity, type FriendActivity } from "@/lib/activity";
 import { formatDate } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
+import { getSignInHref } from "@/lib/sign-in";
 import { displayName } from "@/lib/users";
 
 function getSubject(activity: FriendActivity, viewerId: string) {
@@ -42,10 +42,13 @@ export async function FriendFeed() {
 
   if (!viewerId) {
     return (
-      <form action={signInWithGitHub.bind(null, "/")} className="text-muted">
-        <button className="cursor-pointer text-foreground underline">Sign in</button> to see what
+      <p className="text-muted">
+        <Link href={getSignInHref("/")} className="text-foreground underline">
+          Sign in
+        </Link>{" "}
+        to see what
         your friends are rating.
-      </form>
+      </p>
     );
   }
 

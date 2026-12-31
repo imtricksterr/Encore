@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { signInWithGitHub } from "@/app/actions/auth";
 import { RecommendationGrid } from "@/components/recommendation-grid";
 import { getCurrentUser } from "@/lib/session";
+import { getSignInHref } from "@/lib/sign-in";
 import { getRecommendations } from "@/lib/taste";
 
 export const metadata: Metadata = { title: "For you | Encore" };
@@ -13,10 +13,13 @@ async function Recommendations() {
 
   if (!viewerId) {
     return (
-      <form action={signInWithGitHub.bind(null, "/for-you")} className="text-muted">
-        <button className="cursor-pointer text-foreground underline">Sign in</button> to get picks
+      <p className="text-muted">
+        <Link href={getSignInHref("/for-you")} className="text-foreground underline">
+          Sign in
+        </Link>{" "}
+        to get picks
         based on your ratings and favorites.
-      </form>
+      </p>
     );
   }
 

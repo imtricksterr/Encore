@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { signInWithGitHub } from "@/app/actions/auth";
 import { Artwork } from "@/components/artwork";
 import { FavoriteButton } from "@/components/favorite-button";
 import { RatingSummary } from "@/components/rating-summary";
@@ -13,6 +12,7 @@ import { getAlbum, getUserReview } from "@/lib/albums";
 import { isFavoriteAlbum } from "@/lib/favorites";
 import { formatDate } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
+import { getSignInHref } from "@/lib/sign-in";
 
 type AlbumPageProps = PageProps<"/albums/[id]">;
 
@@ -26,11 +26,9 @@ async function YourReview({ albumId, albumTitle }: { albumId: string; albumTitle
 
   if (!userId) {
     return (
-      <form action={signInWithGitHub.bind(null, `/albums/${albumId}`)}>
-        <button className="cursor-pointer text-sm underline">
-          Sign in to rate, review, or favorite
-        </button>
-      </form>
+      <Link href={getSignInHref(`/albums/${albumId}`)} className="text-sm underline">
+        Sign in to rate, review, or favorite
+      </Link>
     );
   }
 

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { signInWithGitHub, signOutUser } from "@/app/actions/auth";
+import { signOutUser } from "@/app/actions/auth";
 import { Artwork } from "@/components/artwork";
 import { getCurrentUser } from "@/lib/session";
+import { getSignInHref } from "@/lib/sign-in";
 import { displayName } from "@/lib/users";
 
 async function UserMenu() {
@@ -10,9 +11,9 @@ async function UserMenu() {
 
   if (!user) {
     return (
-      <form action={signInWithGitHub.bind(null, "/")}>
-        <button className="cursor-pointer hover:underline">Sign in</button>
-      </form>
+      <Link href={getSignInHref("/")} className="hover:underline">
+        Sign in
+      </Link>
     );
   }
 

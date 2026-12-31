@@ -1,7 +1,8 @@
-import { signInWithGitHub } from "@/app/actions/auth";
+import Link from "next/link";
 import { setFollow } from "@/app/actions/follows";
 import { FollowSubmit } from "@/components/follow-submit";
 import { getCurrentUser } from "@/lib/session";
+import { getSignInHref } from "@/lib/sign-in";
 import { isFollowing } from "@/lib/users";
 
 export async function FollowButton({ userId }: { userId: string }) {
@@ -9,9 +10,9 @@ export async function FollowButton({ userId }: { userId: string }) {
 
   if (!viewer?.id) {
     return (
-      <form action={signInWithGitHub.bind(null, `/users/${userId}`)}>
-        <button className="cursor-pointer text-sm underline">Sign in to follow</button>
-      </form>
+      <Link href={getSignInHref(`/users/${userId}`)} className="text-sm underline">
+        Sign in to follow
+      </Link>
     );
   }
   if (viewer.id === userId) return null;
