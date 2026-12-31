@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
       new URL("https://coverartarchive.org/release-group/**"),
       new URL("https://cdn-images.dzcdn.net/images/**"),
       { protocol: "https", hostname: "avatars.githubusercontent.com", pathname: "/u/**" },
+      { protocol: "https", hostname: "lh3.googleusercontent.com", pathname: "/**" },
     ],
   },
   turbopack: {
