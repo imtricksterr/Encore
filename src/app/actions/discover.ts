@@ -18,6 +18,11 @@ import { getTasteAndCandidates } from "@/lib/taste";
 
 const FALLBACK_LIMIT = 5;
 
+const LIMIT_MESSAGES = {
+  user: "You've used all of today's requests. They reset at midnight UTC.",
+  site: "Encore has reached its Discover limit for today. It resets at midnight UTC.",
+};
+
 const requestSchema = z
   .string()
   .trim()
@@ -61,8 +66,9 @@ export async function discoverAlbums(
     remaining: await getRemainingRequests(userId),
   });
 
-  const day = await reserveRequest(userId);
-  if (!day) return fallback("You've used all of today's requests. They reset at midnight UTC.");
+  const reservation = await reserveRequest(userId);
+  if ("blockedBy" in reservation) return fallback(LIMIT_MESSAGES[reservation.blockedBy]);
+  const { day } = reservation;
 
   try {
     const shortlist = buildShortlist(candidates, taste, request);
