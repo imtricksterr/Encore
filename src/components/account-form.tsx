@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signInWithPassword, signUp } from "@/app/actions/accounts";
 import {
@@ -51,9 +52,17 @@ export function AccountForm({ mode, returnTo }: { mode: "sign-in" | "sign-up"; r
       </label>
       {isNew && (
         <p className="text-xs text-muted">
-          At least {PASSWORD_MIN} characters. Save it somewhere safe, because it can&apos;t be reset
-          yet.
+          At least {PASSWORD_MIN} characters. Next, you&apos;ll get a recovery code in case you
+          forget it.
         </p>
+      )}
+      {!isNew && (
+        <Link
+          href={`/forgot-password?${new URLSearchParams({ from: returnTo })}`}
+          className="self-start text-sm text-muted underline"
+        >
+          Forgot password?
+        </Link>
       )}
       <p aria-live="polite" className="text-sm empty:hidden">
         {state.error}

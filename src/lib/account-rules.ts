@@ -2,6 +2,7 @@ export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 20;
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128;
+export const RECOVERY_CODE_MAX = 40;
 
 export type AccountState = { error?: string; username?: string };
 

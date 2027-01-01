@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 
 const SESSION_LENGTH = 30 * 24 * 60 * 60 * 1000;
 
-async function isSecure() {
+export async function isSecure() {
   const siteUrl = process.env.AUTH_URL ?? process.env.NEXTAUTH_URL;
   if (siteUrl) return siteUrl.startsWith("https:");
   return ((await headers()).get("x-forwarded-proto") ?? "https").startsWith("https");

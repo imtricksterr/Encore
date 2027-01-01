@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import {
@@ -13,7 +14,8 @@ import { allowSignIn, allowSignUp, clearSignInAttempts } from "@/lib/auth-attemp
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { startSession } from "@/lib/password-session";
 import { prisma } from "@/lib/prisma";
-import { getSafePath } from "@/lib/sign-in";
+import { createRecoveryCode, hashRecoveryCode, showRecoveryCode } from "@/lib/recovery-code";
+import { getRecoveryCodeHref, getSafePath } from "@/lib/sign-in";
 
 function readForm(formData: FormData) {
   const username = formData.get("username");
@@ -61,13 +63,17 @@ export async function signUp(_state: AccountState, formData: FormData): Promise<
 
   const normalized = normalizeUsername(username);
   const hash = await hashPassword(password);
-  let userId: string;
+  const userId = randomUUID();
+  const code = createRecoveryCode();
   try {
-    const user = await prisma.user.create({
-      data: { username: normalized, name: username, password: { create: { hash } } },
-      select: { id: true },
+    await prisma.user.create({
+      data: {
+        id: userId,
+        username: normalized,
+        name: username,
+        password: { create: { hash, recoveryHash: hashRecoveryCode(userId, code) } },
+      },
     });
-    userId = user.id;
   } catch (cause) {
     if (cause instanceof Prisma.PrismaClientKnownRequestError && cause.code === "P2002") {
       return { error: "That username is taken.", username };
@@ -76,5 +82,6 @@ export async function signUp(_state: AccountState, formData: FormData): Promise<
   }
 
   await startSession(userId);
-  redirect(returnTo);
+  await showRecoveryCode(code);
+  redirect(getRecoveryCodeHref(returnTo));
 }

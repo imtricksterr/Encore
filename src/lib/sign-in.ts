@@ -25,6 +25,10 @@ export function getSignInHref(returnTo: string) {
   return `/sign-in?${new URLSearchParams({ from: returnTo })}`;
 }
 
+export function getRecoveryCodeHref(returnTo: string) {
+  return `/recovery-code?${new URLSearchParams({ from: returnTo })}`;
+}
+
 export function getSignInError(code: unknown) {
   if (!code) return null;
   if (code === "OAuthAccountNotLinked") {

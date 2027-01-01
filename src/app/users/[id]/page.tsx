@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Artwork } from "@/components/artwork";
 import { FollowButton } from "@/components/follow-button";
 import { RecentActivity } from "@/components/recent-activity";
+import { RecoveryCodeLink } from "@/components/recovery-code-link";
 import { UserFavorites } from "@/components/user-favorites";
 import { UserRatings } from "@/components/user-ratings";
 import { displayName, getProfile } from "@/lib/users";
@@ -50,6 +51,7 @@ async function Profile({ params }: Pick<UserPageProps, "params">) {
             </ul>
             <Suspense fallback={null}>
               <FollowButton userId={profile.id} />
+              <RecoveryCodeLink userId={profile.id} />
             </Suspense>
           </div>
         </div>

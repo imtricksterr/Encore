@@ -49,6 +49,15 @@ export async function clearSignInAttempts(username: string) {
   });
 }
 
+export async function allowReset(username: string) {
+  const address = await getAddress();
+  const [forAddress, forUsername] = await Promise.all([
+    takeAttempt(toKey("reset", address), 30, 15),
+    takeAttempt(toKey("reset", address, username), 10, 15),
+  ]);
+  return forAddress && forUsername;
+}
+
 export async function allowSignUp() {
   return takeAttempt(toKey("sign-up", await getAddress()), 10, 60);
 }
