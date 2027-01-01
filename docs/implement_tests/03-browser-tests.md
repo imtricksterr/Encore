@@ -22,6 +22,7 @@
 - Give at least one test user a profile picture. Missing that once let a bug crash every reviewed album.
 - Discover should never call the real AI in tests, because each request costs money. The Anthropic SDK reads `ANTHROPIC_BASE_URL`. How could that help?
 - Two tabs could submit at the same moment. Can that get past the daily limit?
+- There is also a daily limit for the whole site. How could you test it without sending 100 requests?
 - What happens if someone clicks a button before the page finishes loading?
 
 ## Done when
